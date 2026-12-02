@@ -4,7 +4,7 @@ Sports streaming website/PWA with an Android Trusted Web Activity wrapper. React
 
 ## Run locally
 
-Use Node.js 22.13+ (Vercel target: Node 24). Run npm ci, copy .env.example to .env.local, and fill the authorized provider configuration. Then run npm run dev. Never commit .env.local or a signing key.
+Use Node.js 22.13+ (Vercel target: Node 26). Run npm ci, copy .env.example to .env.local, and fill the authorized provider configuration. Then run npm run dev. Never commit .env.local or a signing key.
 
 ## Deploy to Vercel
 
