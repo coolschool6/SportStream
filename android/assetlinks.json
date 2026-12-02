@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.sportstream.plus",
+      "sha256_cert_fingerprints": [
+        "F5:C0:56:DC:E5:17:A0:DC:04:B4:90:0A:D0:91:E2:4E:29:46:EA:E0:E3:CA:83:0F:31:1F:BE:7D:14:52:FA:58"
+      ]
+    }
+  }
+]

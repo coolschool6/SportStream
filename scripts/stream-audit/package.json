@@ -1,0 +1,1 @@
+{"name":"sportstream-playback-audit","private":true,"type":"module","dependencies":{"playwright":"1.65.1","exceljs":"4.4.0"}}

@@ -1,0 +1,7 @@
+import { open, drmInfo, upstream } from '@/lib/cricfy';
+import {failureResponse,providerFailure} from '@/lib/reliability';
+import { settings } from '@/lib/runtime';
+export async function POST(r:Request,{params}:{params:Promise<{token:string}>}){try{const {token}=await params,session=open(token,settings()),info=drmInfo(session);if(!info)return Response.json({error:'No license configuration for this source'},{status:400});if(info.keys){const request=await r.json() as {kids?:string[]};const keys=request.kids?.length?info.keys.filter(k=>request.kids!.includes(k.kid)):info.keys;if(!keys.length)return Response.json({error:'Requested key is not configured for this stream'},{status:403});return Response.json({keys,type:'temporary'},{headers:{'Cache-Control':'no-store'}});}if(info.url){const response=await upstream(info.url,{method:'POST',body:await r.arrayBuffer(),headers:{...session.headers,'Content-Type':r.headers.get('Content-Type')||'application/octet-stream'}});if(!response.ok)return failureResponse(providerFailure(response.status,response.headers.get('retry-after')));return new Response(response.body,{status:response.status,headers:{'Content-Type':response.headers.get('Content-Type')||'application/octet-stream','Cache-Control':'no-store'}});}throw new Error('No supported license');}catch(e){return failureResponse(e);}}
+
+export const runtime = 'nodejs';
+export const maxDuration = 60;

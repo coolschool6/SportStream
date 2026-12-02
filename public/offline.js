@@ -1,0 +1,10 @@
+'use strict';
+let snapshot={},favourites=[],view='events';
+try{snapshot=JSON.parse(localStorage.getItem('sportstream-offline-v1')||'{}');}catch{}
+try{const saved=JSON.parse(localStorage.getItem('cricfy-favourites-v1')||'[]');if(Array.isArray(saved))favourites=saved.slice(0,250).map(c=>({title:c.title,sport:c.eventInfo?.eventCat||c.cat,teamA:c.eventInfo?.teamA,teamB:c.eventInfo?.teamB,startTime:c.eventInfo?.startTime}));}catch{}
+const list=document.getElementById('list'),search=document.getElementById('search');
+if(Number.isFinite(snapshot.savedAt))document.getElementById('updated').textContent='Saved on this device: '+new Date(snapshot.savedAt).toLocaleString()+'. This is not a live update.';
+function connection(){document.getElementById('connection').textContent=navigator.onLine?'Saved view. Connect to the live website for current information.':'You’re offline. These listings may be out of date; live video requires internet.';}
+function render(){list.replaceChildren();const rows=view==='favourites'?favourites:Array.isArray(snapshot[view])?snapshot[view]:[];let count=0;for(const row of rows){const title=String(row.teamA?row.teamA+(row.teamB&&row.teamB!==row.teamA?' vs '+row.teamB:''):row.title||'Unnamed listing');if(!(title+' '+String(row.sport||'')).toLowerCase().includes(search.value.toLowerCase()))continue;const li=document.createElement('li'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=title;small.textContent=String(row.sport||'')+(row.startTime?' · Scheduled: '+String(row.startTime):'');li.append(strong,small);list.append(li);count++;}document.getElementById('empty').hidden=count>0;}
+for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>{view=button.dataset.view;for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b===button));render();});
+search.addEventListener('input',render);window.addEventListener('online',connection);window.addEventListener('offline',connection);connection();render();

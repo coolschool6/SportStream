@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.dev.vars*
+.env*
+!.env.example
+android
+worker
+examples
+outputs
+work
+.openai
+.sites-runtime
+scripts/stream-audit/node_modules
+scripts/stream-audit/runs

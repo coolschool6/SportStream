@@ -1,0 +1,31 @@
+'use client';
+import {useMemo,useState} from 'react';
+import type {Channel} from '@/lib/cricfy';
+import {discoverTeams,eventHasTeam,makeTeam,normalizeName,type FollowedTeam} from '@/lib/teams';
+import {eventStatus,eventTime,label} from '@/lib/display';
+import {Icon} from './icons';
+export default function TeamFollowing({events,followed,selected,onSelect,onToggle,onWatch,ready,notice,now,query}:{events:Channel[];followed:FollowedTeam[];selected:string;onSelect:(id:string)=>void;onToggle:(team:FollowedTeam)=>void;onWatch:(c:Channel)=>void;ready:boolean;notice:string;now:number;query:string}){
+ const [search,setSearch]=useState(''),[sport,setSport]=useState('Football'),[validation,setValidation]=useState(''),[status,setStatus]=useState('all');
+ const teams=useMemo(()=>discoverTeams(events,followed),[events,followed]);
+ const team=teams.find(t=>t.id===selected),saved=new Set(followed.map(t=>t.id));
+ const matching=events.filter(e=>team?eventHasTeam(e,team):followed.some(t=>eventHasTeam(e,t))).filter(e=>status==='all'||eventStatus(e,now)===status).sort((a,b)=>{const rank=(e:Channel)=>eventStatus(e,now)==='live'?0:eventStatus(e,now)==='upcoming'?1:2;return rank(a)-rank(b)||eventTime(a.eventInfo?.startTime)-eventTime(b.eventInfo?.startTime);});
+ const term=normalizeName(search||query),suggestions=teams.filter(t=>(!term||normalizeName(t.name).includes(term))&&(!search||t.sport.toLowerCase()===sport.toLowerCase())).slice(0,16);
+ function add(event:React.FormEvent){event.preventDefault();const t=makeTeam(search,sport);if(!t){setValidation('Enter a team name between 2 and 80 characters.');return;}if(!saved.has(t.id))onToggle(t);onSelect(t.id);setValidation('');setSearch('');}
+ const sports=[...new Set(['Football','Cricket','Basketball','American football','Rugby','Baseball','Hockey',...teams.map(t=>t.sport)])];
+ return <div className="team-following">
+  <section aria-labelledby="following-title"><div className="section-heading"><h2 id="following-title">Teams you follow <span>{followed.length}</span></h2><span className="muted small">Saved on this device</span></div>
+   {!followed.length?<p className="muted">Follow a team below to bring its listed matches together.</p>:<div className="followed-teams"><button className={!selected?'team-chip selected':'team-chip'} aria-pressed={!selected} onClick={()=>onSelect('')}>All followed teams</button>{followed.map(t=><button className={selected===t.id?'team-chip selected':'team-chip'} aria-pressed={selected===t.id} key={t.id} onClick={()=>onSelect(t.id)}>{t.name}<small>{t.sport}</small></button>)}</div>}
+   {notice&&<p className="notice" role="status">{notice}</p>}
+  </section>
+  <section className="team-discovery" aria-labelledby="find-team-title"><h2 id="find-team-title">Find or add a team</h2><p className="muted">Choose a team from the listings, or enter its name even if its next match isn’t listed yet.</p>
+   <form className="team-form" onSubmit={add}><label>Team name<input type="search" value={search} maxLength={80} placeholder="e.g. Manchester United" onChange={e=>{setSearch(e.target.value);setValidation('');}} aria-invalid={!!validation} aria-describedby={validation?'team-validation':undefined}/></label><label>Sport<select value={sport} onChange={e=>setSport(e.target.value)}>{sports.map(s=><option key={s}>{s}</option>)}</select></label><button className="primary-button" type="submit" disabled={!ready}>Follow team</button></form>{validation&&<p id="team-validation" role="alert" className="team-validation">{validation}</p>}
+   <ul className="team-results">{suggestions.map(t=><li key={t.id}><button className="team-name" onClick={()=>{onSelect(t.id);setStatus('all');}}><strong>{t.name}</strong><small>{t.sport} · View matches</small></button><button className={saved.has(t.id)?'subtle-button following':'subtle-button'} disabled={!ready} aria-label={(saved.has(t.id)?'Unfollow ':'Follow ')+t.name+' ('+t.sport+')'} aria-pressed={saved.has(t.id)} onClick={()=>{onToggle(t);onSelect(t.id);}}><Icon name="star" size={16}/>{saved.has(t.id)?'Following':'Follow'}</button></li>)}</ul>{!suggestions.length&&<p className="muted">No matching team in the current catalog. You can still follow the name above; matches appear when the provider lists that team.</p>}
+  </section>
+  <section className="team-matches" aria-labelledby="team-matches-title"><div className="section-heading"><h2 id="team-matches-title">{team?team.name+' matches':'Matches for your teams'} <span>{matching.length}</span></h2>{team&&<button className="subtle-button" disabled={!ready} aria-pressed={saved.has(team.id)} onClick={()=>onToggle(team)}>{saved.has(team.id)?'Unfollow team':'Follow this team'}</button>}</div>
+   <p className="schedule-note">All matches available in our provider’s current catalog appear here automatically. This is not a complete season schedule; past listings may disappear. Times in AST (UTC−4).</p>
+   <div className="schedule-filters" role="group" aria-label="Filter team match status">{[['all','All matches'],['live','On now'],['upcoming','Upcoming'],['finished','Finished']].map(([id,text])=><button key={id} aria-pressed={status===id} className={status===id?'active':''} onClick={()=>setStatus(id)}>{text}</button>)}</div>
+   <div className="team-match-list">{matching.map(c=>{const time=eventTime(c.eventInfo?.startTime),state=eventStatus(c,now);return <article key={c.slug} className="team-match"><div><span className="team-match-status">{state==='live'?'Scheduled now':state==='finished'?'Finished (schedule)':'Upcoming'}</span><h3>{label(c)}</h3><p>{c.eventInfo?.eventType||c.eventInfo?.eventName||c.eventInfo?.eventCat}{Number.isFinite(time)?' · '+new Intl.DateTimeFormat('en',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Port_of_Spain'}).format(time):' · Time pending'}</p></div><button className="subtle-button" onClick={()=>onWatch(c)} aria-label={'Watch '+label(c)}><Icon name="play" size={16}/>View sources</button></article>;})}</div>
+   {!matching.length&&<div className="empty-state"><Icon name="calendar" size={30}/><h3>{team?'No listed matches for '+team.name:'No matches in this view'}</h3><p>{!followed.length&&!team?'Follow a team to see its available fixtures.':'New matches will appear here when the provider adds them. Try another status filter or check back later.'}</p></div>}
+  </section>
+ </div>;
+}
