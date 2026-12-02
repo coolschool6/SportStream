@@ -26,5 +26,5 @@ export function errorText(error:unknown){
 }
 
 /** Resource equality does not establish which match a broadcast currently carries. */
-export function initialSource(sources:SourceOption[],isEvent:boolean):number|null{return isEvent?null:sources[0]?.index??null;}
-export function requiresSourceChoice(channel:{eventInfo?:unknown;cat?:string}){return !!channel.eventInfo||channel.cat==='Shared stream';}
+export function initialSource(sources:SourceOption[]):number|null{return sources[0]?.index??null;}
+export function hasUnconfirmedMatch(channel:{eventInfo?:unknown;cat?:string}){return !!channel.eventInfo||channel.cat==='Shared stream';}

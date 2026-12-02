@@ -57,3 +57,7 @@ The installed Shaka default `useNetworkInformation: true` also superseded our 1 
 - Owned Vercel frontends may access the existing first-party backend using exact-origin, credential-free CORS; provider hostname/session/DRM restrictions remain intact. Cross-origin preflight and streamed range responses have regressions.
 - Validation: 56 automated tests, six new browser fixture checks and nine existing generated-video player checks passed. No fixture result establishes provider match correctness or catalog-wide reliability.
 - UI scope: existing layout, typography, branding, native controls and reduced-motion styles retained; new warning and action use existing accessible components. No new visual design system or promotional claims.
+
+## 2026-12-02 — restore automatic match startup
+
+Per user preference, opening a match or shared link automatically starts its first listed source again. Unconfirmed-content labels, Wrong match exclusion, verified-resource-only recovery and saved-list resilience remain. Automatic startup is not a claim of verified match content. Regression expectations now require the automatic first-source request.

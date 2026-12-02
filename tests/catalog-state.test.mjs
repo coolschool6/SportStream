@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mergeListings,listingSnapshot,readListings,MAX_LISTING_AGE,sectionState} from '../lib/catalog-state.ts';
-import {initialSource,verifiedSources,nextBackup,requiresSourceChoice} from '../lib/playback-policy.ts';
+import {initialSource,verifiedSources,nextBackup,hasUnconfirmedMatch} from '../lib/playback-policy.ts';
 const now=Date.now(),event={id:1,slug:'fixture-event',title:'Home vs Away',cat:'Football',image:'',eventInfo:{teamA:'Home',teamB:'Away',startTime:'',endTime:''}};
 const good=()=>({events:[event],channels:[{...event,eventInfo:undefined}],categories:[],eventCategories:[],fetchedAt:now-1000,errors:[]});
 test('partial HTTP 200 catalog failures preserve the successful event list and timestamp',()=>{
@@ -16,6 +16,6 @@ test('malformed HTTP 200 response is rejected without replacing good state',()=>
 test('expired in-memory listings are not retained indefinitely',()=>{const old={...good(),fetchedAt:now-MAX_LISTING_AGE-1};const failed={...good(),events:[],errors:['categories/live-events.txt: down']};assert.equal(mergeListings(old,failed,now).events.length,0);});
 test('stale upstream data retains its original timestamp and newest available data wins',()=>{const next={...good(),fetchedAt:now,sections:{events:{updatedAt:now,stale:true,available:true}}};assert.equal(mergeListings(good(),next,now).sections.events.updatedAt,now);assert.equal(sectionState(next,'events').stale,true);});
 test('persisted snapshots contain no source addresses, headers, licenses or image URLs',()=>{const input=good();Object.assign(input.events[0],{streamUrls:[{link:'secret'}],headers:{Authorization:'secret'},license:'secret',image:'https://private.example/img'});const json=JSON.stringify(listingSnapshot(input));assert.ok(!json.includes('secret'));assert.ok(!json.includes('https://'));});
-test('events never auto-select an unconfirmed first feed; ordinary channels still start',()=>{const sources=verifiedSources([{link:'https://media.example.com/live.m3u8',title:'Sports 1'}]);assert.equal(initialSource(sources,true),null);assert.equal(initialSource(sources,false),0);assert.equal(initialSource([],false),null);});
-test('same resource verification is not evidence of the correct match',()=>{const sources=verifiedSources([{link:'https://media.example.com/live.m3u8'},{link:'https://media.example.com/live.m3u8'}]);assert.equal(initialSource(sources,true),null);assert.equal(nextBackup(sources,0,new Set([0])),1);});
-test('unresolved shared match links require a choice even when initial listings fail',()=>{assert.equal(requiresSourceChoice({cat:'Shared stream'}),true);assert.equal(requiresSourceChoice(event),true);assert.equal(requiresSourceChoice({cat:'Sports'}),false);});
+test('the first listed source starts automatically for matches and channels',()=>{const sources=verifiedSources([{link:'https://media.example.com/live.m3u8',title:'Sports 1'}]);assert.equal(initialSource(sources),0);assert.equal(initialSource(sources),0);assert.equal(initialSource([]),null);});
+test('same resource verification is not evidence of the correct match',()=>{const sources=verifiedSources([{link:'https://media.example.com/live.m3u8'},{link:'https://media.example.com/live.m3u8'}]);assert.equal(initialSource(sources),0);assert.equal(nextBackup(sources,0,new Set([0])),1);});
+test('unresolved shared links retain the match-content warning',()=>{assert.equal(hasUnconfirmedMatch({cat:'Shared stream'}),true);assert.equal(hasUnconfirmedMatch(event),true);assert.equal(hasUnconfirmedMatch({cat:'Sports'}),false);});
