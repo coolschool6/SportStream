@@ -1,7 +1,8 @@
 import {NextResponse,type NextRequest} from 'next/server';
-import {hostedApiUrl,hostedRequestHeaders} from './lib/hosted-backend';
+import {hostedApiUrl} from './lib/api-address';
 
 export function proxy(request:NextRequest){
- return NextResponse.rewrite(hostedApiUrl(request.nextUrl.pathname+request.nextUrl.search),{request:{headers:hostedRequestHeaders(request.headers)}});
+ if(process.env.NODE_ENV==='development')return NextResponse.next();
+ return NextResponse.redirect(hostedApiUrl(request.nextUrl.pathname+request.nextUrl.search),307);
 }
 export const config={matcher:'/api/:path*'};

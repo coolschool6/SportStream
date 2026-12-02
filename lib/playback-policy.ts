@@ -24,3 +24,6 @@ export function errorText(error:unknown){
  if(error&&typeof error==='object'&&'code' in error)return shakaMessage(error);
  return 'The source could not be played';
 }
+
+/** Resource equality does not establish which match a broadcast currently carries. */
+export function initialSource(sources:SourceOption[],isEvent:boolean):number|null{return isEvent?null:sources[0]?.index??null;}

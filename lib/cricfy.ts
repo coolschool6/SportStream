@@ -1,4 +1,5 @@
 import { ReliabilityError, providerFailure, diagnostic, failure } from './reliability.ts';
+import {catalogPaths,sections,type SectionState} from './catalog-state.ts';
 import { verifiedSources } from './playback-policy.ts';
 import { createDecipheriv, createCipheriv, randomBytes, createHash } from 'node:crypto';
 
@@ -8,7 +9,7 @@ export type Channel = { id: string | number; title: string; image: string; slug:
 export type Category = { id: string | number; title: string; image: string; catLink?: string; catLinkHeaders?: string; geo?:string };
 export type Stream = { link:string; api?:string; type?:number|string; title?:string; headers?:Record<string,string>; drmType?:string; drmLicense?:string };
 export type ChannelItem = { streamUrls:Stream[]; related?:Channel[]; geo?:string; header?:string; body?:string };
-export type HomeData = { events:Channel[]; channels:Channel[]; categories:Category[]; eventCategories:Category[]; fetchedAt:number; errors:string[] };
+export type HomeData = { events:Channel[]; channels:Channel[]; categories:Category[]; eventCategories:Category[]; fetchedAt:number; errors:string[]; sections?:Partial<Record<'events'|'channels'|'categories'|'eventCategories',SectionState>> };
 export type MediaSession = { url:string; headers:Record<string,string>; expires:number; drm?:string; drmType?:string; refresh?:string };
 const UA='Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36';
 const memory = new Map<string,{value:unknown;expires:number;lastError?:unknown}>();
@@ -56,8 +57,8 @@ export async function baseUrl(s:Settings):Promise<string>{return cached('base',3
 export async function catalog<T>(path:string,s:Settings,ttl=60000):Promise<T>{const base=await baseUrl(s);return cached(base+path,ttl,async()=>{const r=await upstream(new URL(path,base).href,{headers:{'User-Agent':UA}});if(!r.ok)throw providerFailure(r.status,r.headers.get('retry-after'));const text=await r.text();if(text.length>6_000_000)throw new Error('Catalog is too large');return decodeCatalog(text,s) as T;});}
 export function publicCategory(c:Category):Category{return {id:c.id,title:c.title,image:c.image,...(c.geo?{geo:c.geo}:{})};}
 export async function home(s:Settings):Promise<HomeData>{
- const paths=['categories/live-events.txt','categories/sports.txt','cats.txt','eventCats.txt'];const r=await Promise.allSettled(paths.map(p=>catalog<unknown[]>(p,s)));const errors=r.flatMap((v,i)=>v.status==='rejected'?[`${paths[i]}: ${failure(v.reason).message}`]:[]);const a=(i:number)=>r[i].status==='fulfilled'?(r[i] as PromiseFulfilledResult<unknown[]>).value:[];
- return {events:a(0) as Channel[],channels:a(1) as Channel[],categories:(a(2) as Category[]).map(publicCategory),eventCategories:(a(3) as Category[]).map(publicCategory),fetchedAt:Date.now(),errors};
+ const paths=catalogPaths;const base=await baseUrl(s);const r=await Promise.allSettled(paths.map(async p=>{const rows=await catalog<unknown[]>(p,s);if(!Array.isArray(rows))throw new Error('Invalid provider listings');return rows;}));const errors=r.flatMap((v,i)=>v.status==='rejected'?[`${paths[i]}: ${failure(v.reason).message}`]:[]);const a=(i:number)=>r[i].status==='fulfilled'?(r[i] as PromiseFulfilledResult<unknown[]>).value:[];
+ return {events:a(0) as Channel[],channels:a(1) as Channel[],categories:(a(2) as Category[]).map(publicCategory),eventCategories:(a(3) as Category[]).map(publicCategory),fetchedAt:Date.now(),errors,sections:Object.fromEntries(sections.map((key,i)=>{const entry=memory.get(base+paths[i]);return [key,{available:r[i].status==='fulfilled',stale:!!entry?.lastError,updatedAt:entry?entry.expires-60000:Date.now()}];}))};
 }
 export function slugSafe(slug:string){if(!slug||slug.length>160||/[\\/\x00-\x1f?#]/.test(slug)||slug.includes('..'))throw new Error('Invalid channel');return slug.toLowerCase();}
 export async function channel(slug:string,s:Settings):Promise<ChannelItem>{
