@@ -64,3 +64,5 @@ android/local.properties
 *.apk
 *.idsig
 *.tsbuildinfo
+
+.vercel

@@ -8,9 +8,9 @@ Use Node.js 22.13+ (Vercel target: Node 26). Run npm ci, copy .env.example to .e
 
 ## Deploy to Vercel
 
-Import this repository into the intended Hobby team, choose Next.js, and keep the repository-root directory. The checked-in vercel.json supplies npm ci and npm run build. Configure the server-only variables listed in .env.example for Production and Preview. Use the existing provider configuration; do not prefix these values with NEXT_PUBLIC_. Pushes to main can automatically deploy production once the Git integration is linked. No paid resources are required or activated by this project.
+Import this repository into the intended Hobby team, choose Next.js, and keep the repository-root directory. The checked-in vercel.json supplies npm ci and npm run build. The deployed Vercel app reads catalogs and forwards API calls to the existing first-party Cloudflare/Sites backend at https://sportstream.israel0909.chatgpt.site. Provider configuration stays server-side. The retained direct Node API implementation uses the variables in .env.example when deployed independently; never prefix them with NEXT_PUBLIC_. Pushes to main can automatically deploy production once the Git integration is linked. No paid resources are required or activated by this project.
 
-The Node adapter reads process.env instead of Cloudflare bindings. API routes use Node streaming responses and keep the existing relay, hostname checks, signed sessions, license handling and source restrictions. Live manifests are no-store; segment responses preserve Range metadata. Vercel limits and provider availability still apply.
+Direct provider requests from Vercel timed out during verification while the existing backend returned a valid catalog. The deployed frontend therefore uses a fixed first-party API proxy, with browser cookies, Authorization and Vercel access credentials stripped before forwarding. This is not an open proxy. The existing backend continues enforcing hostname checks, signed sessions, license handling and source restrictions. Live manifests are no-store; segment responses preserve Range metadata. Vercel limits and provider availability still apply.
 
 ## Tests
 
