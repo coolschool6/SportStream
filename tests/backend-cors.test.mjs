@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {chromium} from '../scripts/stream-audit/node_modules/playwright/index.mjs';
 import {apiPreflight,corsForApi} from '../lib/backend-cors.ts';
-const frontend='https://sportstream-three.vercel.app';
+const frontend='https://sportstreamfc.vercel.app';
 test('only the owned Vercel frontend can preflight JSON and range requests',()=>{
  const make=(origin,headers='content-type, range')=>new Request('https://backend.example/api/play/test',{method:'OPTIONS',headers:{origin,'access-control-request-method':'POST','access-control-request-headers':headers}});
  const ok=apiPreflight(make(frontend));assert.equal(ok.status,204);assert.equal(ok.headers.get('access-control-allow-origin'),frontend);assert.equal(ok.headers.get('access-control-allow-credentials'),null);

@@ -61,3 +61,7 @@ The installed Shaka default `useNetworkInformation: true` also superseded our 1 
 ## 2026-12-02 — restore automatic match startup
 
 Per user preference, opening a match or shared link automatically starts its first listed source again. Unconfirmed-content labels, Wrong match exclusion, verified-resource-only recovery and saved-list resilience remain. Automatic startup is not a claim of verified match content. Regression expectations now require the automatic first-source request.
+
+## 2026-12-02 — sportstreamfc.vercel.app
+
+Added the requested production domain to the existing Vercel project and the backend exact-origin CORS allowlist. Existing addresses remain valid. No paid domain, infrastructure, authentication or playback changes.

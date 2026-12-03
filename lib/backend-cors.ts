@@ -1,4 +1,4 @@
-const frontends=new Set(['https://sportstream-three.vercel.app','https://sportstream-coolschool6s-projects.vercel.app','https://sportstream-git-main-coolschool6s-projects.vercel.app']);
+const frontends=new Set(['https://sportstreamfc.vercel.app','https://sportstream-three.vercel.app','https://sportstream-coolschool6s-projects.vercel.app','https://sportstream-git-main-coolschool6s-projects.vercel.app']);
 const methods=new Set(['GET','HEAD','POST']);
 const headerNames=new Set(['content-type','range','if-range']);
 function api(request:Request){return new URL(request.url).pathname.startsWith('/api/');}
